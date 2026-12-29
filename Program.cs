@@ -34,7 +34,7 @@ do
     Console.WriteLine("=================================");
     Console.WriteLine("Selecciona una opcion: ");
 
-    opcion = int.Parse(Console.ReadLine());
+    opcion = int.Parse(Console.ReadLine()!);
     
         if (opcion == 1)
         {
@@ -46,14 +46,14 @@ do
             Console.Write("Introduce el nombre del cliente: ");
             nombreCliente = Console.ReadLine() ?? "";
             Console.Write("Introduce el nombre del expediente: ");
-            nombreExpediente = Console.ReadLine();
+            nombreExpediente = Console.ReadLine()!;
             Console.WriteLine();
             Console.WriteLine("Datos registrados correctamente");
             Console.WriteLine("-------------------------------------");
             Console.WriteLine($"Cliente: {nombreCliente}");
             Console.WriteLine($"Expediente: {nombreExpediente}");
             Console.WriteLine();
-            Console.WriteLine("InvestiCore . SELECCION DE SERVICIO");
+            Console.WriteLine("InvestiCore - SELECCION DE SERVICIO");
             Console.WriteLine("____________________________________");
             Console.WriteLine("1. Investigacion documental - 80 euros");
             Console.WriteLine("2. Analisis de evidencias - 120 euros");
@@ -61,8 +61,9 @@ do
 
             do
             {
+                Console.WriteLine("=================================");
                 Console.Write("Selecciona un servicio: ");
-                opcionServicio = int.Parse(Console.ReadLine());
+                opcionServicio = int.Parse(Console.ReadLine()!);
 
                 if (opcionServicio == 1)
                 {
@@ -86,7 +87,7 @@ do
             } while (opcionServicio < 1 || opcionServicio > 3);
 
             Console.WriteLine();                                                  
-            Console.WriteLine("SERVICIOS ADICIONALES");                           
+            Console.WriteLine("InvestiCore - SERVICIOS ADICIONALES");                           
             Console.WriteLine("____________________________________");            
             Console.WriteLine("1. Informe detallado - 25 euros");                 
             Console.WriteLine("2. Clasificacion cronologica de evidencias - 35"); 
@@ -95,10 +96,11 @@ do
 
             int opcionExtra = -1;
             do
-            {
+            {   
+                Console.WriteLine("=================================");
                 Console.WriteLine("Selecciona un extra: ");
 
-                opcionExtra = int.Parse(Console.ReadLine());
+                opcionExtra = int.Parse(Console.ReadLine()!);
 
                 if (opcionExtra == 1)
                 {
@@ -149,9 +151,10 @@ do
             Console.WriteLine("2. Urgente (20% adicional)");
 
             do
-            {
+            {   
+                Console.WriteLine("=================================");
                 Console.WriteLine("Seleccion una modalidad");
-                opcionModalidad = int.Parse(Console.ReadLine());
+                opcionModalidad = int.Parse(Console.ReadLine()!);
 
                 if (opcionModalidad == 1)
                 {
@@ -168,7 +171,9 @@ do
             } while (opcionModalidad != 1 && opcionModalidad != 2);
 
             Console.WriteLine();
-            Console.WriteLine("CALCULO IMPORTE");
+            Console.WriteLine("-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-");
+            Console.WriteLine("         CALCULO IMPORTE");
+            Console.WriteLine("-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-");
             precioExtras = 0;
 
             if (extraInforme)
@@ -212,12 +217,13 @@ do
             Console.WriteLine($"TOTAL A PAGAR: {total} euros");
 
             Console.WriteLine();
+            Console.WriteLine("-----------------------");
             Console.WriteLine("COBRO EXPEDIENTE");
 
             do
             {
                 Console.Write($"El importe total es {total:F2} euros. Introduce el dinero entregado: ");
-                dineroEntregado = decimal.Parse(Console.ReadLine());
+                dineroEntregado = decimal.Parse(Console.ReadLine()!);
 
                 if (dineroEntregado < total)
                 {
@@ -287,6 +293,7 @@ do
         else if (opcion == 2)
         {
             Console.WriteLine();
+            Console.WriteLine("------------------------------");
             Console.WriteLine("InvestiCore - ESTADISTICAS");
             Console.WriteLine("=============================");
             if (numeroExpediente == 0)
@@ -316,3 +323,11 @@ do
 
     Console.WriteLine();
 } while (opcion != 3);
+Console.WriteLine();
+Console.WriteLine("====================================");
+Console.WriteLine("       CIERRE DE INVESTICORE");
+Console.WriteLine("====================================");
+Console.WriteLine($"Expedientes completados: {numeroExpediente}");
+Console.WriteLine($"Recaudacion total: {recaudacionTotal:F2} euros");
+Console.WriteLine("Gracias por utilizar InvestiCore");
+Console.WriteLine("Hasta pronto");
