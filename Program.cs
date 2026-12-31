@@ -95,124 +95,95 @@ do
                 opcionModalidad
             );
 
-            Console.WriteLine();
-            Console.WriteLine("-----------------------");
-            Console.WriteLine("COBRO EXPEDIENTE");
-
-            do
+            if (ConfirmarOperacion())
             {
-                Console.Write($"El importe total es {total:F2} euros. Introduce el dinero entregado: ");
-                dineroEntregado = decimal.Parse(Console.ReadLine()!);
+                Console.WriteLine("Operacion confirmada.");
+        
+                Console.WriteLine();
+                Console.WriteLine("-----------------------");
+                Console.WriteLine("COBRO EXPEDIENTE");
+                RegistrarPago(total, out dineroEntregado, out cambio);
+                numeroExpediente++;
+                informeActividad[opcionServicio - 1, opcionModalidad - 1]++;
+                recaudacionTotal = recaudacionTotal + total;
 
-                if (dineroEntregado < total)
+                if (numeroExpediente == 1 || total > importeMaximo)
                 {
-                    Console.WriteLine("DInero insuficiente. Introduce una cantidad mayor o igual al total");
+                    importeMaximo = total;
+                    clienteMayorImporte = nombreCliente;
                 }
-            } while (dineroEntregado < total);
 
-            cambio = dineroEntregado - total;
-            numeroExpediente++;
+                Console.WriteLine("Pago realizado correctamente");
+                Console.WriteLine($"Cambio a devolver: {cambio:F2} €");
 
-            recaudacionTotal = recaudacionTotal + total;
-            if (numeroExpediente == 1 || total > importeMaximo)
+                Console.WriteLine();
+                string textoJustificante = GenerarJustificante
+                    (
+                    numeroExpediente,
+                    nombreCliente,
+                    nombreExpediente,
+                    nombreServicio,
+                    precioServicio,
+                    extraInforme,
+                    extraCronologico,
+                    extraDocumental,
+                    opcionModalidad,
+                    subtotal,
+                    descuento,
+                    suplemento,
+                    total,
+                    dineroEntregado,
+                    cambio
+                    );
+                justificantes.Add(numeroExpediente, textoJustificante);
+                historial.Add($"{numeroExpediente} | {nombreCliente} | {total:F2} €");
+                Console.WriteLine(textoJustificante);
+                }
+            }         
+            else if (opcion == 2)
             {
-                importeMaximo = total;
-                clienteMayorImporte = nombreCliente;
+                MostrarResumen(
+                    numeroExpediente,
+                    recaudacionTotal,
+                    importeMaximo,
+                    clienteMayorImporte
+                );
             }
-
-            Console.WriteLine("Pago realizado correctamente");
-            Console.WriteLine($"Cambio a devolver: {cambio:F2} €");
-
-            Console.WriteLine();
-            Console.WriteLine("==========================");
-            Console.WriteLine("InvestiCore - Justificante");
-            Console.WriteLine("==========================");
-            Console.WriteLine($"Cliente: {nombreCliente}");
-            Console.WriteLine($"Expediente: {nombreExpediente}");
-            Console.WriteLine("--------------------------------");
-            Console.WriteLine($"Servicio contratado: {nombreServicio}");
-            Console.WriteLine($"Precio servicio: {precioServicio:F2} €");
-            Console.WriteLine("--------------------------------");
-            Console.WriteLine("SERVICIOS ADICIONALES");
-
-            if (extraInforme)
+            else if (opcion == 3)
             {
-                Console.WriteLine("Informe detallado: 25 euros");
+                MostrarHistorial(historial);
+                if (historial.Count > 0)
+                {
+                    ConsultarJustificante(justificantes);
+                }
             }
-            if (extraCronologico)
+            else if (opcion == 4)
             {
-                Console.WriteLine("Clasificacion cronologica: 35 euros");
+                MostrarInformeActividad(servicios, informeActividad);
             }
-            if (extraDocumental)
+            else if (opcion == 0)
             {
-                Console.WriteLine("Revision documental adicional: 20 euros");    
-            }
-            Console.WriteLine("--------------------------------");
-
-            if (opcionModalidad == 1)
-            {
-                Console.WriteLine("Modalidad: Normal");
-            }
-            else
-            {
-                Console.WriteLine("Modalidad: Urgente");
-            }
-
-            Console.WriteLine($"Subtotal: {subtotal:F2} euros");
-            Console.WriteLine($"Descuento: {descuento:F2} euros");
-            Console.WriteLine($"Suplemento: {suplemento:F2} euros");
-            Console.WriteLine("--------------------------------");
-            Console.WriteLine($"TOTAL: {total:F2} euros");
-            Console.WriteLine($"Dinero entregado: {dineroEntregado:F2} euros");
-            Console.WriteLine($"Cambio: {cambio:F2} euros");
-            Console.WriteLine("==============================================");
-            Console.WriteLine("          GRACIAS POR SU CONFIANZA");
-            Console.WriteLine("==============================================");
-        }     
-        else if (opcion == 2)
-        {
-            Console.WriteLine();
-            Console.WriteLine("------------------------------");
-            Console.WriteLine("InvestiCore - ESTADISTICAS");
-            Console.WriteLine("=============================");
-            if (numeroExpediente == 0)
-            {
-                Console.WriteLine("Todavia no hay expedientes cobrados");
+                Console.WriteLine("Gracias por utilizar InvestiCore");
             }
             else
             {
-                decimal importeMedio = recaudacionTotal / numeroExpediente;
-                Console.WriteLine($"Expedientes completados: {numeroExpediente}");
-                Console.WriteLine($"Recaudacion total: {recaudacionTotal:F2} euros");
-                Console.WriteLine($"Importe medio: {importeMedio:F2} euros");
-                Console.WriteLine($"Expediente mas caro: {importeMaximo:F2} euros");
-                Console.WriteLine($"Cliente: {clienteMayorImporte}");
+                Console.WriteLine("Opcion invalida");
             }
-            Console.WriteLine("================================================");
-        }
-        else if (opcion == 3)
-        {
-            Console.WriteLine("Gracias por utilizar InvestiCore");
-        } 
-        else
-        {
-            Console.WriteLine("Opcion incorrecta");
-        }
-    
-
     Console.WriteLine();
-} while (opcion != 3);
+} while (opcion != 0);
 
 static void MostrarMenu()
 {
-    Console.WriteLine("*==============================*");
+    Console.WriteLine("\n*==============================*");
     Console.WriteLine("          INVESTICORE");
     Console.WriteLine("    Gestor De Investigaciones");
     Console.WriteLine("*==============================*");
     Console.WriteLine();
-    Console.WriteLine("1. Registrar nuevp expediente");
-    Console.WriteLine("2. Consultar estadisticas de la agencia");
-    Console.WriteLine("3. Salir");
+    Console.WriteLine("1. Registrar nueva operacion");
+    Console.WriteLine("2. Resumen de sesion");
+    Console.WriteLine("3. Consulatr historial");
+    Console.WriteLine("4. Informe de actividad");
+    Console.WriteLine("0. Salir");
     Console.WriteLine();
     Console.WriteLine("*==============================*");
     Console.WriteLine("Selecciona una opcion: ");
@@ -389,11 +360,204 @@ static void MostrarDeglose
     Console.WriteLine("\n*=-=-=-=-=-=-=-=-=-=-=-=-=-=-=*");
 }
 
+static bool ConfirmarOperacion()
+{
+    int opcion;
+    Console.WriteLine("\nDesea confirmar esta operacion?");
+    Console.WriteLine("1. Confirmar y continuaral pago");
+    Console.WriteLine("2. Cancelar operacion");
+    do
+    {
+        Console.Write("Selecciona una opcion: ");
+        opcion = LeerOpcion();
+        if (opcion < 1 || opcion > 2)
+        {
+            Console.WriteLine("Opcion incorrecta. Introduce 1 o 2");
+        } 
+    } while (opcion < 1 || opcion > 2);
+    return opcion == 1;
+}
+
+static void RegistrarPago(decimal total, out decimal dineroEntregado, out decimal cambio)
+{
+    dineroEntregado = 0;
+    do
+    {
+        Console.Write($"El importe total es {total:F2} €. Introduce el dinero entregado: ");
+        if (!decimal.TryParse(Console.ReadLine(), out dineroEntregado))
+        {
+            Console.WriteLine("Introduce una cantidad valida");
+            dineroEntregado = 0;
+        }
+        else if (dineroEntregado < total)
+        {
+            Console.WriteLine("Dinero insuficiente. Introduce una cantidad mayor o igual al total");
+        }
+    } while (dineroEntregado < total);
+    cambio = dineroEntregado - total;
+}
+
+static string GenerarJustificante
+    (
+    int numeroExpediente,
+    string nombreCliente,
+    string nombreExpediente,
+    string nombreServicio,
+    decimal precioServicio,
+    bool extraInforme,
+    bool extraCronologico,
+    bool extraDocumental,
+    int opcionModalidad,
+    decimal subtotal,
+    decimal descuento,
+    decimal suplemento,
+    decimal total,
+    decimal dineroEntregado,
+    decimal cambio
+    )
+{
+    string justificante = "";
+    justificante += "\n====================================\n";
+    justificante += "       INVESTICORE | Justificante     ";
+    justificante += "\n====================================\n";
+    justificante += $"Numero: {numeroExpediente}\n";
+    justificante += $"Cliente: {nombreCliente}\n";
+    justificante += $"Expediente: {nombreExpediente}\n";
+    justificante += "-----------------------------------\n";
+    justificante += $"Servicios: {nombreServicio}\n";
+    justificante += $"Precio: {precioServicio:F2} €\n";
+    justificante += $"SERVICIOS ADICIONALES\n";
+    if (extraInforme)
+        justificante += "Informe detallado: 25,00 €\n";
+    if (extraCronologico)
+        justificante += "Clasificacion cronologica: 35,00 €\n";
+    if (extraDocumental)
+        justificante += "Revision documental: 20,00 €\n";
+    justificante += "-----------------------------------\n";
+    justificante += opcionModalidad == 1
+        ? "Modalidad: Normal\n"
+        : "Modalidad: Urgente\n";
+    justificante += $"Subtotal: {subtotal:F2} €\n";
+    justificante += $"Descuento: {descuento:F2} €\n";
+    justificante += $"Suplemento: {suplemento:F2} €\n";
+    justificante += $"TOTAL: {total:F2} €\n";
+    justificante += $"Dinero entregado: {dineroEntregado:F2} €\n";
+    justificante += $"Cambio: {cambio:F2} €\n";
+    justificante += "====================================\n";
+    return justificante;
+}
+
+static void MostrarHistorial(List<string> historial)
+{
+    Console.WriteLine("\n====================================");
+    Console.WriteLine("       HISTORIAL DE OPERACIONES");
+    Console.WriteLine("====================================");
+    if (historial.Count == 0)
+    {
+        Console.WriteLine("Todavia no hay operaciones registradas");
+    }
+    else
+    {
+        for (int i = 0; i < historial.Count; i++)
+        {
+            Console.WriteLine(historial[i]);
+        }
+    }
+    Console.WriteLine("====================================");
+}
+
+static void ConsultarJustificante(Dictionary<int, string> justificantes)
+{
+    Console.WriteLine("\n====================================");
+    Console.WriteLine("        CONSULTAR JUSTIFICANTE");
+    Console.WriteLine("====================================");
+    Console.WriteLine("Introduce el numero de expediente: ");
+    int numero = LeerOpcion();
+    if (justificantes.ContainsKey(numero))
+    {
+        Console.WriteLine(justificantes[numero]);
+    }
+    else
+    {
+        Console.WriteLine("No existe justificante con ese numero.");
+    }   
+}
+
+static void MostrarResumen
+(
+    int numeroExpediente,
+    decimal recaudacionTotal,
+    decimal importeMaximo,
+    string clienteMayorImporte
+)
+{
+    Console.WriteLine("\n====================================");
+    Console.WriteLine("          RESUMEN DE SESION");
+    Console.WriteLine("====================================");
+    if (numeroExpediente == 0)
+    {
+        Console.WriteLine("Todavia no hay operaciones registradas");
+    }
+    else
+    {
+        decimal importeMedio = recaudacionTotal /numeroExpediente;
+        Console.WriteLine($"Operaciones confirmadas: {numeroExpediente}");
+        Console.WriteLine($"Recaudacaion total: {recaudacionTotal:F2} €");
+        Console.WriteLine($"Importe: {importeMedio:F2} €");
+        Console.WriteLine($"Mayor Importe: {importeMaximo:F2} €");
+        Console.WriteLine($"Cliente: {clienteMayorImporte}");
+    }
+    Console.WriteLine("====================================");
+
+}
+
+static void MostrarInformeActividad(string[] servicios, int[,] informeActividad)
+{
+    int totalGeneral = 0;
+    Console.WriteLine("\n====================================");
+    Console.WriteLine("        INFORME DE ACTIVIDAD");
+    Console.WriteLine("====================================");
+    Console.WriteLine("\nOPERACIONES POR SERVICIO:");
+    for (int i = 0; i < servicios.Length; i++)
+    {
+        int totalServicio = 0;
+        for (int j = 0; j < 2; j++)
+        {
+            totalServicio += informeActividad[i, j];
+        }
+        Console.WriteLine($"{servicios[i]}: {totalServicio}");
+        totalGeneral += totalServicio;
+    }
+    Console.WriteLine("OPERACIONES POR MODALIDAD: ");
+    for (int j = 0; j < 2; j++)
+    {
+        int totalModalidad = 0;
+        for (int i = 0; i < servicios.Length; i++)
+        {
+            totalModalidad += informeActividad [i,j];
+        }
+
+        if (j == 0)
+        {
+            Console.WriteLine($"Modalidad normal: {totalModalidad}");
+        }
+        else
+        {
+            Console.WriteLine($"Modalidad urgente: {totalModalidad}");
+        }
+    }
+    Console.WriteLine("\n====================================");
+    Console.WriteLine($"TOTAL OPERACIONES: {totalGeneral}");
+    Console.WriteLine("====================================");
+
+}
+
 Console.WriteLine();
 Console.WriteLine("====================================");
-Console.WriteLine("       CIERRE DE INVESTICORE");
+Console.WriteLine("       CERRANDO INVESTICORE");
 Console.WriteLine("====================================");
 Console.WriteLine($"Expedientes completados: {numeroExpediente}");
 Console.WriteLine($"Recaudacion total: {recaudacionTotal:F2} euros");
 Console.WriteLine("Gracias por utilizar InvestiCore");
 Console.WriteLine("Hasta pronto");
+
